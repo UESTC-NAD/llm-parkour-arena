@@ -1,0 +1,20 @@
+[
+  {
+    "id": "round-01",
+    "title": "Round 1 · Style-Shifting Parkour",
+    "date": "2026-12-20",
+    "prompt": "rounds/round-01/PROMPT.md",
+    "entries": [
+      {
+        "model": "GPT-astra-6.3",
+        "path": "rounds/round-01/gpt-astra-6.3/",
+        "cover": "rounds/round-01/gpt-astra-6.3/cover.jpg"
+      },
+      {
+        "model": "Claude Opus 5.5",
+        "path": "rounds/round-01/claude-opus-5-5/",
+        "cover": "rounds/round-01/claude-opus-5-5/cover.jpg"
+      }
+    ]
+  }
+]

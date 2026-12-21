@@ -1,0 +1,84 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<title>PRISM RUNNER — four worlds, one run</title>
+<style>
+  html,body{margin:0;height:100%;overflow:hidden;background:#000;color:#fff;font-family:"Avenir Next","Helvetica Neue",Arial,sans-serif;user-select:none;-webkit-user-select:none}
+  canvas{display:block;position:fixed;inset:0;width:100vw;height:100vh}
+  .ui{position:fixed;pointer-events:none}
+  #hud{top:18px;left:24px;transition:opacity .4s}
+  #score{font-size:44px;font-weight:800;letter-spacing:2px;line-height:1;transition:all .4s}
+  #sub{margin-top:6px;font-size:13px;letter-spacing:3px;opacity:.85;text-transform:uppercase;transition:all .4s}
+  #worldTag{position:fixed;top:20px;right:24px;font-size:12px;letter-spacing:4px;text-align:right;opacity:.9;transition:all .4s}
+  #worldTag b{display:block;font-size:18px;letter-spacing:3px}
+  #demoTag{position:fixed;bottom:22px;left:50%;transform:translateX(-50%);font-size:13px;letter-spacing:6px;padding:7px 16px;border:1px solid currentColor;border-radius:3px;opacity:0;transition:opacity .3s;animation:blink 1.6s infinite}
+  @keyframes blink{50%{border-color:transparent}}
+  #fps{position:fixed;bottom:8px;right:10px;font:11px Menlo,monospace;opacity:.6;display:none}
+  /* world-specific HUD skins */
+  body.w0 .ui{color:#ffe9ff;text-shadow:0 0 8px #ff2fd0,0 0 22px #7b2cff}
+  body.w0 #score{font-style:italic;font-family:"Avenir Next Condensed","Futura","Arial Black",sans-serif}
+  body.w1 .ui{color:#fff;text-shadow:0 3px 0 #2a3a7a}
+  body.w1 #score{font-family:"Chalkboard SE","Marker Felt","Comic Sans MS",sans-serif;-webkit-text-stroke:2px #2a3a7a}
+  body.w2 .ui{color:#111;text-shadow:none}
+  body.w2 #score{font-family:"Hiragino Mincho ProN","Songti SC","Times New Roman",serif;font-weight:600}
+  body.w3 .ui{color:#fce08a;text-shadow:3px 3px 0 #2e1a47}
+  body.w3 #score,body.w3 #sub,body.w3 #worldTag{font-family:Menlo,"Courier New",monospace;font-weight:700}
+
+  #banner{top:30%;left:0;right:0;text-align:center;opacity:0}
+  #banner .idx{font-size:15px;letter-spacing:10px;margin-bottom:10px}
+  #banner .name{font-size:min(9vw,86px);font-weight:900;letter-spacing:.06em;line-height:1}
+  #banner .tag{margin-top:14px;font-size:14px;letter-spacing:5px;opacity:.85;text-transform:uppercase}
+  #banner.show{animation:bannerIn 2.8s cubic-bezier(.2,.8,.2,1) forwards}
+  @keyframes bannerIn{0%{opacity:0;transform:scale(1.6);filter:blur(14px);letter-spacing:.6em}12%{opacity:1;transform:scale(1);filter:blur(0)}75%{opacity:1;transform:scale(.98)}100%{opacity:0;transform:scale(.94) translateY(-20px)}}
+  #banner.w0 .name{font-style:italic;font-family:"Avenir Next Condensed","Futura","Arial Black",sans-serif;color:#fff;text-shadow:0 0 10px #ff3fd0,0 0 40px #ff3fd0,0 0 80px #6a2cff}
+  #banner.w1 .name{font-family:"Chalkboard SE","Marker Felt","Comic Sans MS",sans-serif;color:#fff;-webkit-text-stroke:3px #24306b;text-shadow:0 7px 0 #24306b}
+  #banner.w1 .idx,#banner.w1 .tag{color:#fff;text-shadow:0 2px 0 #24306b}
+  #banner.w2 .name{font-family:"Hiragino Mincho ProN","Songti SC","Times New Roman",serif;color:#121212;font-weight:700}
+  #banner.w2 .idx,#banner.w2 .tag{color:#222}
+  #banner.w2 .name:after{content:"";display:inline-block;width:.42em;height:.42em;background:#c4231a;margin-left:.3em;vertical-align:middle;transform:rotate(4deg);box-shadow:inset 0 0 0 .05em #e8d9c0}
+  #banner.w3 .name{font-family:Menlo,"Courier New",monospace;color:#fce08a;text-shadow:5px 5px 0 #b0496b,10px 10px 0 #2e1a47;letter-spacing:.02em}
+  #banner.w3 .idx,#banner.w3 .tag{font-family:Menlo,monospace;color:#fce08a;text-shadow:2px 2px 0 #2e1a47}
+
+  .panel{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;transition:opacity .5s;pointer-events:none}
+  .panel.hide{opacity:0}
+  #title h1{margin:0;font-size:min(12vw,120px);font-weight:900;letter-spacing:.08em;line-height:1;background:linear-gradient(90deg,#ff3fd0,#ffe066 30%,#7ed957 50%,#e9e2d0 66%,#ff7a3c 85%,#ff3fd0);background-size:200% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shift 6s linear infinite;filter:drop-shadow(0 4px 24px rgba(0,0,0,.6))}
+  @keyframes shift{to{background-position:-200% 0}}
+  #title p{margin:14px 0 0;letter-spacing:6px;font-size:14px;opacity:.9;text-shadow:0 2px 8px #000}
+  .keys{margin-top:34px;display:flex;gap:16px;flex-wrap:wrap;justify-content:center}
+  .key{padding:12px 20px;border:1px solid rgba(255,255,255,.55);border-radius:6px;background:rgba(0,0,0,.45);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);font-size:14px;letter-spacing:3px}
+  .key b{display:block;font-size:22px;letter-spacing:2px;margin-bottom:3px}
+  .help{margin-top:26px;font-size:12px;letter-spacing:2px;opacity:.75;line-height:1.9;text-shadow:0 1px 4px #000}
+  #over h2{margin:0;font-size:min(10vw,84px);letter-spacing:.12em;font-weight:900;text-shadow:0 4px 30px rgba(0,0,0,.8)}
+  #over .final{font-size:22px;letter-spacing:4px;margin-top:10px;text-shadow:0 2px 10px #000}
+  #over .best{font-size:13px;letter-spacing:4px;opacity:.8;margin-top:6px;text-shadow:0 2px 10px #000}
+</style>
+</head>
+<body class="w0">
+<canvas id="c"></canvas>
+<div id="hud" class="ui" style="opacity:0"><div id="score">0</div><div id="sub">0 orbs</div></div>
+<div id="worldTag" class="ui" style="opacity:0"><span id="wIdx">WORLD 1 / 4</span><b id="wName">NEON METROPOLIS</b></div>
+<div id="banner" class="ui"><div class="idx"></div><div class="name"></div><div class="tag"></div></div>
+<div id="demoTag" class="ui">AUTO-PLAY DEMO · PRESS D TO TAKE OVER</div>
+<div id="fps" class="ui"></div>
+<div id="title" class="panel">
+  <h1>PRISM RUNNER</h1>
+  <p>ONE RUN · FOUR WORLDS · EVERY BORDER A RUPTURE</p>
+  <div class="keys">
+    <div class="key"><b>SPACE</b>PLAY</div>
+    <div class="key"><b>D</b>AUTO-PLAY DEMO</div>
+  </div>
+  <div class="help">← → change lane &nbsp;·&nbsp; ↑ W SPACE jump &nbsp;·&nbsp; ↓ S slide (in air: dive)<br>R restart &nbsp;·&nbsp; P pause &nbsp;·&nbsp; M mute &nbsp;·&nbsp; F fps &nbsp;·&nbsp; swipe on touch screens</div>
+</div>
+<div id="over" class="panel hide">
+  <h2>WIPEOUT</h2>
+  <div class="final" id="finalScore">0</div>
+  <div class="best" id="bestScore"></div>
+  <div class="keys"><div class="key"><b>SPACE / R</b>RUN AGAIN</div><div class="key"><b>D</b>DEMO</div></div>
+</div>
+<script src="lib/three.min.js"></script>
+<script src="js/audio.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>

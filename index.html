@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LLM Parkour Arena</title>
+<meta name="description" content="Same prompt, different AI models. Play the 3D parkour games each model built.">
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #08080c; color: #eee; font: 16px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
+  header { max-width: 1100px; margin: 0 auto; padding: 56px 24px 8px; }
+  h1 { margin: 0 0 8px; font-size: 40px; letter-spacing: -.02em; }
+  .lead { margin: 0; color: #9a9aab; }
+  main { max-width: 1100px; margin: 0 auto; padding: 8px 24px 64px; }
+  section { margin-top: 40px; }
+  h2 { margin: 0 0 4px; font-size: 24px; }
+  .meta { color: #77778a; font-size: 14px; margin-bottom: 16px; }
+  .meta a { color: #9ab8ff; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 20px; }
+  .card { display: block; background: #13131a; border: 1px solid #23232e; border-radius: 14px; overflow: hidden; color: inherit; text-decoration: none; transition: transform .15s, border-color .15s; }
+  .card:hover { transform: translateY(-3px); border-color: #4a4a66; }
+  .card img { display: block; width: 100%; aspect-ratio: 16/9; object-fit: cover; background: #000; }
+  .card .body { padding: 14px 16px; display: flex; justify-content: space-between; align-items: center; }
+  .card .name { font-weight: 600; font-size: 18px; }
+  .card .play { color: #9ab8ff; font-size: 14px; }
+  details { margin-top: 16px; background: #101016; border: 1px solid #1f1f29; border-radius: 10px; padding: 10px 14px; }
+  summary { cursor: pointer; color: #b0b0c0; }
+  pre { white-space: pre-wrap; font-size: 13px; color: #c8c8d4; }
+  .tip { color: #77778a; font-size: 14px; margin-top: 24px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>LLM Parkour Arena</h1>
+  <p class="lead">Same prompt, different AI models. Every game below was built by a model from scratch — all visuals and audio generated in code. Click to play.</p>
+</header>
+<main id="rounds"></main>
+<script>
+fetch('rounds.json').then(r => r.json()).then(async rounds => {
+  const root = document.getElementById('rounds');
+  for (const round of rounds.slice().reverse()) {
+    const sec = document.createElement('section');
+    const prompt = round.prompt ? await fetch(round.prompt).then(r => r.ok ? r.text() : '').catch(() => '') : '';
+    sec.innerHTML = `
+      <h2>${round.title}</h2>
+      <div class="meta">${round.date}</div>
+      <div class="grid">${round.entries.map(e => `
+        <a class="card" href="${e.path}" target="_blank" rel="noopener">
+          <img src="${e.cover}" alt="${e.model}" loading="lazy">
+          <div class="body"><span class="name">${e.model}</span><span class="play">Play ▶</span></div>
+        </a>`).join('')}
+      </div>
+      ${prompt ? `<details><summary>The prompt every model received</summary><pre></pre></details>` : ''}`;
+    if (prompt) sec.querySelector('pre').textContent = prompt.trim().replace(/^```\n?|\n?```$/g, '').trim();
+    root.appendChild(sec);
+  }
+});
+</script>
+<p class="tip" style="max-width:1100px;margin:0 auto;padding:0 24px 48px">Tip: press <b>D</b> in any game to watch the auto-play demo. Best on desktop.</p>
+</body>
+</html>
